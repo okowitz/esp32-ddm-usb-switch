@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "esp32-ddm-carrier")(type "KiCad")(uri "${KIPRJMOD}/esp32-ddm-carrier.pretty")(options "")(descr "Project-local footprints: DevKitC-1 sockets, PJ324 jack, horizontal prog headers, M3 holes"))
+)

@@ -1,0 +1,77 @@
+(footprint "MountingHole_3.2mm"
+  (version 20230121)
+  (generator "pcbnew")
+  (generator_version "7.0")
+  (layer "F.Cu")
+  (descr "Mounting hole, M3, NPTH")
+  (tags "mounting hole M3")
+  (property "Reference" "REF**"
+    (at 0 -5 0)
+    (layer "F.SilkS")
+    (uuid 2f792448-195d-4a08-8cd3-f976d75f771c)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15))))
+  (property "Value" "MountingHole_3.2mm"
+    (at 0 5 0)
+    (layer "F.Fab")
+    (uuid 26c7547b-bb48-4ccf-b554-6aeffbf268d9)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15))))
+  (property "Footprint" ""
+    (at 0 0 0)
+    (layer "F.Fab")
+    (uuid ef63289b-9b88-435f-b358-1c3b54e47501)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15)) hide))
+  (property "Datasheet" ""
+    (at 0 0 0)
+    (layer "F.Fab")
+    (uuid 9dc6b98b-d511-469a-91ba-3c36abee764f)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15)) hide))
+  (pad "" np_thru_hole circle
+    (at 0 0)
+    (size 3.2 3.2)
+    (drill 3.2)
+    (layers "*.Cu" "*.Mask")
+    (uuid 8508cddb-ff75-4bda-b39d-d5159a837edb))
+  (fp_line
+    (start -3.2 -3.2)
+    (end 3.2 -3.2)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid d9428a95-30fd-4510-abe5-4eb650b5b6c9))
+  (fp_line
+    (start 3.2 -3.2)
+    (end 3.2 3.2)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid 5eb661b4-6905-4adb-9e97-8a05cd72ae66))
+  (fp_line
+    (start 3.2 3.2)
+    (end -3.2 3.2)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid bce70368-a864-446e-adbb-52069487d60c))
+  (fp_line
+    (start -3.2 3.2)
+    (end -3.2 -3.2)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid d8e45207-e0dc-47c3-ac4a-f0f5495f4a2e)))

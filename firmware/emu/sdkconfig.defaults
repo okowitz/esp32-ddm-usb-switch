@@ -1,0 +1,12 @@
+# Target: ESP32-S3 (native USB OTG is required for the device role)
+CONFIG_IDF_TARGET="esp32s3"
+
+# Logs go to UART0 (GPIO43 TX / GPIO44 RX). The USB-Serial-JTAG console is
+# unavailable while the USB-OTG peripheral is in device mode: both share
+# one internal PHY. Use a USB-TTL adapter on GPIO43/44 to see logs.
+CONFIG_ESP_CONSOLE_UART=y
+
+# TinyUSB HID device class (keyboard + mouse + consumer interfaces).
+# esp_tinyusb 1.7.x enables HID via the interface count (0-4), not a
+# boolean: CONFIG_TINYUSB_HID_ENABLED no longer exists.
+CONFIG_TINYUSB_HID_COUNT=3

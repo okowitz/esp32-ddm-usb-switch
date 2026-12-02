@@ -1,0 +1,10 @@
+# Target: ESP32-S3 (native USB OTG is required for the host role)
+CONFIG_IDF_TARGET="esp32s3"
+
+# Logs go to UART0 (GPIO43 TX / GPIO44 RX). While the USB-OTG peripheral
+# is in host mode the USB-Serial-JTAG console is unavailable: both share
+# one internal PHY. Use a USB-TTL adapter on GPIO43/44 to see logs.
+CONFIG_ESP_CONSOLE_UART=y
+
+# USB host library
+CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=256

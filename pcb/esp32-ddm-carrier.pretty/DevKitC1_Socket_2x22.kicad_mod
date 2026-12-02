@@ -1,0 +1,399 @@
+(footprint "DevKitC1_Socket_2x22"
+  (version 20230121)
+  (generator "pcbnew")
+  (generator_version "7.0")
+  (layer "F.Cu")
+  (descr "Socket for ESP32-S3-DevKitC-1: 2x 1x22 female headers, 2.54 mm pitch, 22.86 mm row spacing")
+  (tags "ESP32-S3 DevKitC-1 socket 2x22")
+  (property "Reference" "REF**"
+    (at 0 -5 0)
+    (layer "F.SilkS")
+    (uuid 2146e32e-ccff-4767-8220-d14f00c4fc1b)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15))))
+  (property "Value" "DevKitC1_Socket_2x22"
+    (at 0 5 0)
+    (layer "F.Fab")
+    (uuid 965a7568-efde-462b-aa0a-ef453578f20b)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15))))
+  (property "Footprint" ""
+    (at 0 0 0)
+    (layer "F.Fab")
+    (uuid 576fd7ca-8976-4539-a1f0-38b2ff1b4d62)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15)) hide))
+  (property "Datasheet" ""
+    (at 0 0 0)
+    (layer "F.Fab")
+    (uuid 4e819bcd-0c3b-4589-8bff-3931a474003b)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15)) hide))
+  (fp_line
+    (start -12.7 -31.37)
+    (end 12.7 -31.37)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid 54c708b5-57ea-4c45-8706-600885a67b9c))
+  (fp_line
+    (start 12.7 -31.37)
+    (end 12.7 31.37)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid a4889e2f-b5b5-4964-8a73-940873decdb5))
+  (fp_line
+    (start 12.7 31.37)
+    (end -12.7 31.37)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid fff2b01d-e87c-4e45-aa8a-53ef14f13033))
+  (fp_line
+    (start -12.7 31.37)
+    (end -12.7 -31.37)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid 4979acbd-2d74-4f3e-a5ff-39f8d7b13510))
+  (fp_line
+    (start -13.2 -31.87)
+    (end 13.2 -31.87)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid 145131e4-50fe-4c74-9813-f76c03a946b1))
+  (fp_line
+    (start 13.2 -31.87)
+    (end 13.2 31.87)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid 866877ca-32da-4146-a499-6c6a907e6b58))
+  (fp_line
+    (start 13.2 31.87)
+    (end -13.2 31.87)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid 455a14f2-2567-408b-98a9-ba9e826c30b7))
+  (fp_line
+    (start -13.2 31.87)
+    (end -13.2 -31.87)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid dd9463d0-333b-4bfc-b1a4-2a46f318e38a))
+  (fp_line
+    (start -12.7 -31.37)
+    (end 12.7 -31.37)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 0014f1d1-dcdb-45f8-99f6-ee3b2f3c3669))
+  (fp_line
+    (start 12.7 -31.37)
+    (end 12.7 31.37)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 9bce49cd-7184-4fb6-962f-15d778ac2e0f))
+  (fp_line
+    (start 12.7 31.37)
+    (end -12.7 31.37)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid fb9f8346-c8b8-4698-ab64-cc4675714890))
+  (fp_line
+    (start -12.7 31.37)
+    (end -12.7 -31.37)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 31d8220f-9f65-4bf6-99a9-dace167fe451))
+  (pad "J1-1" thru_hole rect
+    (at -11.43 -26.67)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 4a134560-8e1f-45c6-9cdf-46420a7c0405))
+  (pad "J3-1" thru_hole circle
+    (at 11.43 -26.67)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid e78bbdf7-59d3-48bb-ba08-424d2128b079))
+  (pad "J1-2" thru_hole circle
+    (at -11.43 -24.13)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid c1ec01e9-12c6-4562-a3da-0774bfa29f54))
+  (pad "J3-2" thru_hole circle
+    (at 11.43 -24.13)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 2b24b6c6-fa22-419b-9ae1-fc890b1c64ff))
+  (pad "J1-3" thru_hole circle
+    (at -11.43 -21.59)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 7a42e9b4-e6d7-409d-b151-bdc55ba779f0))
+  (pad "J3-3" thru_hole circle
+    (at 11.43 -21.59)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 3c124c79-6a26-42a6-b9c2-948028d598cd))
+  (pad "J1-4" thru_hole circle
+    (at -11.43 -19.05)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 942a44f6-aed2-46e0-94d8-fa42e95f54fb))
+  (pad "J3-4" thru_hole circle
+    (at 11.43 -19.05)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 9fdcb88c-7d3d-4569-baa4-f17556f493e5))
+  (pad "J1-5" thru_hole circle
+    (at -11.43 -16.51)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid a1541b4e-4867-4888-8530-23fb36bf39cb))
+  (pad "J3-5" thru_hole circle
+    (at 11.43 -16.51)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 8618aff6-d4be-46f6-a85e-44ecea7fa77e))
+  (pad "J1-6" thru_hole circle
+    (at -11.43 -13.97)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 29e9e963-018a-49ee-8bfb-af23a1694030))
+  (pad "J3-6" thru_hole circle
+    (at 11.43 -13.97)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid b93fabb6-cd4d-41ba-b2d4-5ef762246e95))
+  (pad "J1-7" thru_hole circle
+    (at -11.43 -11.43)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid e9f3a3a1-af9f-4cd0-b5e9-5af24ec41468))
+  (pad "J3-7" thru_hole circle
+    (at 11.43 -11.43)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 5b40333c-030a-46e0-a427-594b9d69f6b1))
+  (pad "J1-8" thru_hole circle
+    (at -11.43 -8.89)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid c24c074a-6122-4ba4-b571-15760beaf7bb))
+  (pad "J3-8" thru_hole circle
+    (at 11.43 -8.89)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 6fe8ff1e-5576-406f-9310-e4c6bfc3f2a0))
+  (pad "J1-9" thru_hole circle
+    (at -11.43 -6.35)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid bb963cf3-c4e3-4d0f-9cce-2019512fee9d))
+  (pad "J3-9" thru_hole circle
+    (at 11.43 -6.35)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 5a15f62b-c6c8-4593-8be6-2ef8c64fe27e))
+  (pad "J1-10" thru_hole circle
+    (at -11.43 -3.81)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid b320a678-80b9-40d8-81bb-45b87146f563))
+  (pad "J3-10" thru_hole circle
+    (at 11.43 -3.81)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid a340cbac-3da5-4d6d-8c60-178e9ecd4839))
+  (pad "J1-11" thru_hole circle
+    (at -11.43 -1.27)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid de64d479-37bf-4ca4-8587-7a42740f4842))
+  (pad "J3-11" thru_hole circle
+    (at 11.43 -1.27)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 9051dd9d-5f09-45ee-b09d-540bf9597527))
+  (pad "J1-12" thru_hole circle
+    (at -11.43 1.27)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 7275d24b-8344-4bdf-a42e-f7549017c056))
+  (pad "J3-12" thru_hole circle
+    (at 11.43 1.27)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 94259ec4-9c58-4150-9974-bf9730651d14))
+  (pad "J1-13" thru_hole circle
+    (at -11.43 3.81)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid d7d9b41e-2963-4c67-aa51-c24c17e868e1))
+  (pad "J3-13" thru_hole circle
+    (at 11.43 3.81)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 8151e575-2a3a-40ed-9353-06f46f772d3b))
+  (pad "J1-14" thru_hole circle
+    (at -11.43 6.35)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid d332badc-48da-4585-be5f-d4d83f68857d))
+  (pad "J3-14" thru_hole circle
+    (at 11.43 6.35)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 77ff5506-1232-4e1a-a083-9911b87a9e3b))
+  (pad "J1-15" thru_hole circle
+    (at -11.43 8.89)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 110c5b08-1602-4383-b19a-3a1528c779c3))
+  (pad "J3-15" thru_hole circle
+    (at 11.43 8.89)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 8256ced6-4e3c-4bc7-9fe9-f5a5fdc71799))
+  (pad "J1-16" thru_hole circle
+    (at -11.43 11.43)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 8832482f-00fa-4431-9f30-d1564326dfb0))
+  (pad "J3-16" thru_hole circle
+    (at 11.43 11.43)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid d2f366d4-0c9f-4b76-8832-67329cb52223))
+  (pad "J1-17" thru_hole circle
+    (at -11.43 13.97)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 294f352b-4151-462f-a234-8a0c63666213))
+  (pad "J3-17" thru_hole circle
+    (at 11.43 13.97)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 0742e3af-ba4e-4941-b979-03aa540c488d))
+  (pad "J1-18" thru_hole circle
+    (at -11.43 16.51)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid b7cb197f-375e-4362-a9e5-369b3c9bec41))
+  (pad "J3-18" thru_hole circle
+    (at 11.43 16.51)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 886b7ce4-dd3f-406e-b4e6-4147ba1d1d48))
+  (pad "J1-19" thru_hole circle
+    (at -11.43 19.05)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid ed41fe82-6ad8-4e0f-9f8f-9308fecc7de8))
+  (pad "J3-19" thru_hole circle
+    (at 11.43 19.05)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid d30044a6-b78c-450d-83f1-c661f784a987))
+  (pad "J1-20" thru_hole circle
+    (at -11.43 21.59)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid d6eeda33-524b-4ea7-b78d-c54914b2a02d))
+  (pad "J3-20" thru_hole circle
+    (at 11.43 21.59)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid fffe3998-85ec-45fc-b30d-c500079ac6a2))
+  (pad "J1-21" thru_hole circle
+    (at -11.43 24.13)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 4c59b6b4-484a-47b9-abae-0597bfd69d8f))
+  (pad "J3-21" thru_hole circle
+    (at 11.43 24.13)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 4206e5bd-da45-4a61-90e8-aefc2a2e61aa))
+  (pad "J1-22" thru_hole circle
+    (at -11.43 26.67)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid ce71b2b7-7d5a-4a30-b98c-33ba5f9dcc23))
+  (pad "J3-22" thru_hole circle
+    (at 11.43 26.67)
+    (size 1.6 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid d226a5ea-e961-4150-86bf-afcda0de8821)))

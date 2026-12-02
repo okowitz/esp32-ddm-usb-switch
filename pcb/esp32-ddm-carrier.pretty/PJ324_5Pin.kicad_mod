@@ -1,0 +1,173 @@
+(footprint "PJ324_5Pin"
+  (version 20230121)
+  (generator "pcbnew")
+  (generator_version "7.0")
+  (layer "F.Cu")
+  (descr "3.5 mm TRS jack, SOFNG PJ-324M, 5-pin DIP, entry down")
+  (tags "PJ324 audio jack 3.5mm")
+  (property "Reference" "REF**"
+    (at 0 -5 0)
+    (layer "F.SilkS")
+    (uuid 6a02fe92-a09a-4517-a6a6-919b6285e7ac)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15))))
+  (property "Value" "PJ324_5Pin"
+    (at 0 5 0)
+    (layer "F.Fab")
+    (uuid 69d5912a-4f93-4f7c-a337-3eae3854a0bb)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15))))
+  (property "Footprint" ""
+    (at 0 0 0)
+    (layer "F.Fab")
+    (uuid bf7dd422-ddd5-4e8e-a4d5-9d8bf1e38aba)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15)) hide))
+  (property "Datasheet" ""
+    (at 0 0 0)
+    (layer "F.Fab")
+    (uuid ea4387d4-c62f-4ee3-b2ce-37ea44efd1e9)
+    (effects
+      (font
+        (size 1 1)
+        (thickness 0.15)) hide))
+  (fp_line
+    (start -7 0)
+    (end 4.5 0)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid 72a83fa3-db88-45dd-ac68-72be2d761cbb))
+  (fp_line
+    (start 4.5 0)
+    (end 4.5 13)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid 1aebc8cc-6289-4a2b-9a2a-f0220b774bf5))
+  (fp_line
+    (start 4.5 13)
+    (end -7 13)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid c2f425f3-c144-4c17-a6df-e0f4dfe5e1b1))
+  (fp_line
+    (start -7 13)
+    (end -7 0)
+    (stroke
+      (width 0.1)
+      (type solid))
+    (layer "F.Fab")
+    (uuid 46442529-5451-421e-8dbf-0d2efd1d6477))
+  (fp_line
+    (start -7.5 -0.5)
+    (end 5 -0.5)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid 504b8167-3d48-416b-b5e6-374acf4673b6))
+  (fp_line
+    (start 5 -0.5)
+    (end 5 13.5)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid e84e71ec-1d90-4c02-a44e-4ab6ca4f888f))
+  (fp_line
+    (start 5 13.5)
+    (end -7.5 13.5)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid 787a7370-d6ae-4789-bb25-962f5b8f6f7a))
+  (fp_line
+    (start -7.5 13.5)
+    (end -7.5 -0.5)
+    (stroke
+      (width 0.05)
+      (type solid))
+    (layer "F.CrtYd")
+    (uuid e4609307-5317-4b5d-ba5f-d2a54a002f52))
+  (fp_line
+    (start -7 0)
+    (end 4.5 0)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 752a0625-bf78-4a57-a2c0-86c169825d1b))
+  (fp_line
+    (start 4.5 0)
+    (end 4.5 13)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 740637a6-d376-4209-85f3-762a916d49d0))
+  (fp_line
+    (start 4.5 13)
+    (end -7 13)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 0c113111-fd09-44b0-859f-6ce8e2339b52))
+  (fp_line
+    (start -7 13)
+    (end -7 0)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 939b499d-346e-47a2-8b90-b2009db11ac9))
+  (fp_line
+    (start -7 13)
+    (end 4.5 13)
+    (stroke
+      (width 0.12)
+      (type solid))
+    (layer "F.SilkS")
+    (uuid 86a9cc11-4a80-46c9-833e-7fc50c8ad19f))
+  (pad "T" thru_hole oval
+    (at 4 0)
+    (size 1.6 1.2)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 3da1e81c-f3d4-4b75-baed-bea923b8f93f))
+  (pad "R" thru_hole oval
+    (at 4 7.4)
+    (size 1.6 1.2)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid b7bf701c-95c8-484e-9d4d-be52637fa91f))
+  (pad "S" thru_hole oval
+    (at 0 11.4)
+    (size 1.6 1.2)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 17a1fe2a-0f97-4b73-8296-3169efbd1f4c))
+  (pad "TN" thru_hole oval
+    (at -2.5 3.4)
+    (size 1.2 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid 426a182c-5ed8-48b1-99d9-c0cf65bd4ca8))
+  (pad "RN" thru_hole oval
+    (at -5.2 1.4)
+    (size 1.2 1.6)
+    (drill 1)
+    (layers "F.Cu" "B.Cu" "*.Mask")
+    (uuid b8c2841d-67ef-4587-8399-09ba294fea86)))

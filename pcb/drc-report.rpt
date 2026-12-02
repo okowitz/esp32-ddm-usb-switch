@@ -1,0 +1,125 @@
+** Drc report for esp32-ddm-carrier.kicad_pcb **
+** Created on 2026-12-01T19:02:03+0000 **
+
+** Found 25 DRC violations **
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(63.8000 mm, 5.2700 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(78.2000 mm, 2.7300 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(36.8000 mm, 5.2700 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(51.2000 mm, 2.7300 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(23.0000 mm, 74.0000 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(34.5000 mm, 74.0000 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(9.8000 mm, 5.2700 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(24.2000 mm, 2.7300 mm): Segment on F.Silkscreen
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(2.3000 mm, 56.5000 mm): Footprint R2
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_USB'.
+    Local override; warning
+    @(71.0000 mm, 83.3000 mm): Footprint J_USBB
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(60.0000 mm, 74.5000 mm): Footprint R_CC_A2
+[lib_footprint_issues]: The current configuration does not include the library 'LED_SMD'.
+    Local override; warning
+    @(2.3000 mm, 60.0000 mm): Footprint D2
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_USB'.
+    Local override; warning
+    @(44.0000 mm, 83.3000 mm): Footprint J_USBA
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(15.5000 mm, 74.5000 mm): Footprint R_CC_P2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(77.5000 mm, 74.5000 mm): Footprint R_CC_B2
+[lib_footprint_issues]: The current configuration does not include the library 'LED_SMD'.
+    Local override; warning
+    @(2.3000 mm, 52.0000 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(64.5000 mm, 74.5000 mm): Footprint R_CC_B1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(2.3000 mm, 48.5000 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(10.5000 mm, 74.5000 mm): Footprint R_CC_P1
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; warning
+    @(3.0000 mm, 85.0000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_USB'.
+    Local override; warning
+    @(17.0000 mm, 83.3000 mm): Footprint J_PWR
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; warning
+    @(39.0000 mm, 74.5000 mm): Footprint R_CC_A1
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; warning
+    @(85.0000 mm, 3.0000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; warning
+    @(85.0000 mm, 85.0000 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; warning
+    @(3.0000 mm, 3.0000 mm): Footprint H1
+
+** Found 7 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(44.2500 mm, 81.0000 mm): Track [USB_A_DM] on F.Cu, length 1.3700 mm
+    @(43.2500 mm, 79.6300 mm): Pad B7 [USB_A_DM] of J_USBA on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(43.7500 mm, 76.5000 mm): Track [USB_A_DP] on F.Cu, length 3.1300 mm
+    @(44.7500 mm, 79.6300 mm): Pad B6 [USB_A_DP] of J_USBA on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(70.2500 mm, 79.6300 mm): Pad B7 [USB_B_DM] of J_USBB on F.Cu
+    @(71.2500 mm, 79.6300 mm): Pad A7 [USB_B_DM] of J_USBB on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(70.7500 mm, 79.6300 mm): Pad A6 [USB_B_DP] of J_USBB on F.Cu
+    @(71.7500 mm, 79.6300 mm): Pad B6 [USB_B_DP] of J_USBB on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(41.7500 mm, 79.6300 mm): Pad B9 [VBUS_A] of J_USBA on F.Cu
+    @(46.2500 mm, 79.6300 mm): Pad B4 [VBUS_A] of J_USBA on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(68.7500 mm, 79.6300 mm): Pad B9 [VBUS_B] of J_USBB on F.Cu
+    @(73.2500 mm, 79.6300 mm): Pad B4 [VBUS_B] of J_USBB on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(19.2500 mm, 79.6300 mm): Pad B4 [VBUS_HOST] of J_PWR on F.Cu
+    @(16.5000 mm, 78.0000 mm): Track [VBUS_HOST] on B.Cu, length 2.0500 mm
+
+** Found 4 Footprint errors **
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(3.0000 mm, 85.0000 mm): Footprint H3
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(85.0000 mm, 3.0000 mm): Footprint H2
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(85.0000 mm, 85.0000 mm): Footprint H4
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(3.0000 mm, 3.0000 mm): Footprint H1
+
+** End of Report **
