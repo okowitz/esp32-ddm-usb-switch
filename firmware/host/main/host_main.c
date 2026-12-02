@@ -74,6 +74,7 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "host starting");
 
+    hid_devices_init();
     switch_init();
     uart_link_init();
     tx_init();

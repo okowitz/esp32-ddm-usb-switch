@@ -17,12 +17,17 @@
 void hid_host_device_event(hid_host_device_handle_t hid_device_handle,
                            const hid_host_driver_event_t event, void *arg);
 
+/* Create the device-table mutex and the LED worker task. Call once from
+ * app_main before switch_init() / hid_host_install(). */
+void hid_devices_init(void);
+
 /* Send the remembered LED state for `side` to the real keyboard. */
 void hid_apply_led(uint8_t side);
 
 /*
  * Record LED state received from an emulator for `side` (0 = EMU-A,
  * 1 = EMU-B). Applies it to the real keyboard immediately if that side
- * is currently active.
+ * is currently active. The actual USB control transfer runs on a worker
+ * task, so this never blocks the caller.
  */
 void hid_note_led(uint8_t side, uint8_t led);

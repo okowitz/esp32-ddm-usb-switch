@@ -3,8 +3,9 @@
  *
  * Frame format on the wire (all multi-byte values little-endian):
  *   [0xAA] [type] [len] [payload ...] [checksum]
- *   checksum = XOR of every preceding byte in the frame (0xAA, type, len,
- *   payload). len is the payload length in bytes (0..8).
+ *   checksum = CRC-8 (poly 0x07, init 0x00) over every preceding byte
+ *   in the frame (0xAA, type, len, payload). len is the payload length
+ *   in bytes (0..8).
  *
  * Frame types:
  *   0x01 keyboard : 8-byte boot keyboard report (modifier, reserved, 6 keys)
@@ -36,12 +37,17 @@
 #define FRAME_CONSUMER 0x04
 #define FRAME_LED 0x05
 
-/* XOR checksum over `len` bytes. */
+/* CRC-8 (poly 0x07, init 0x00) over `len` bytes. Stronger than the old
+ * 1-byte XOR: catches all single-bit errors and burst errors up to 8
+ * bits, so a corrupted frame is (almost) never accepted as valid. */
 static inline uint8_t link_checksum(const uint8_t *data, size_t len)
 {
     uint8_t c = 0;
     for (size_t i = 0; i < len; i++) {
         c ^= data[i];
+        for (uint8_t k = 0; k < 8; k++) {
+            c = (c & 0x80) ? (uint8_t)((c << 1) ^ 0x07) : (uint8_t)(c << 1);
+        }
     }
     return c;
 }
@@ -96,6 +102,14 @@ static inline bool link_parser_feed(link_parser_t *p, uint8_t b,
         }
         return false;
     case 1: /* type */
+        if (b < FRAME_KBD || b > FRAME_LED) {
+            /* Unknown type: abandon the frame immediately instead of
+             * waiting for `len` payload bytes. A stray 0xAA in noise
+             * could itself be the start of a real frame, so treat it
+             * as a sync byte. */
+            p->state = (b == LINK_SYNC_BYTE) ? 1 : 0;
+            return false;
+        }
         p->type = b;
         p->state = 2;
         return false;
