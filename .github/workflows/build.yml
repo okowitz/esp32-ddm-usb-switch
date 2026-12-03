@@ -1,0 +1,27 @@
+name: build
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-firmware:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [emu, host]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build ${{ matrix.project }} firmware
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.4.5
+          target: esp32s3
+          path: firmware/${{ matrix.project }}
+          command: idf.py build
