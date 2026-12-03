@@ -28,6 +28,7 @@
 #include "tinyusb.h"
 #include "tusb.h"
 
+#include "emu_mouse.h"
 #include "frame.h"
 #include "hid_descriptors.h"
 #include "uart_link.h"
@@ -44,17 +45,6 @@ static bool s_kbd_dirty, s_mouse_dirty, s_consumer_dirty;
 /* Guards the reports + dirty flags: uart_task writes them, the TinyUSB
  * task retries them from tud_hid_report_complete_cb. */
 static SemaphoreHandle_t s_report_mutex;
-
-static int8_t clamp127(int16_t v)
-{
-    if (v > 127) {
-        return 127;
-    }
-    if (v < -127) {
-        return -127;
-    }
-    return (int8_t)v;
-}
 
 /*
  * Try to send every dirty report whose endpoint is ready. Caller must
@@ -98,19 +88,7 @@ static void handle_frame(uint8_t type, const uint8_t *payload, uint8_t len)
                  * the new deltas into it so no movement is lost.
                  * Buttons take the newest state.
                  */
-                int16_t dx = (int16_t)(int8_t)s_mouse_report[1] +
-                             (int16_t)(int8_t)payload[1];
-                int16_t dy = (int16_t)(int8_t)s_mouse_report[2] +
-                             (int16_t)(int8_t)payload[2];
-                int16_t wh = (int16_t)(int8_t)s_mouse_report[3] +
-                             (int16_t)(int8_t)payload[3];
-                int16_t pn = (int16_t)(int8_t)s_mouse_report[4] +
-                             (int16_t)(int8_t)payload[4];
-                s_mouse_report[0] = payload[0];
-                s_mouse_report[1] = (uint8_t)clamp127(dx);
-                s_mouse_report[2] = (uint8_t)clamp127(dy);
-                s_mouse_report[3] = (uint8_t)clamp127(wh);
-                s_mouse_report[4] = (uint8_t)clamp127(pn);
+                emu_mouse_fold(s_mouse_report, payload);
             } else {
                 memcpy(s_mouse_report, payload, 5);
             }

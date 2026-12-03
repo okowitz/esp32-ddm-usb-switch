@@ -22,6 +22,8 @@ CI runs the same three commands on every push (see
 | `test_frame` | UART link protocol (`firmware/host/main/frame.h`, shared with the emulator): CRC-8, frame build, byte-at-a-time parsing — round-trips, bad checksums, garbage/resync, unknown types, oversize lengths, sync bytes inside payloads. |
 | `test_hid_parse` | Descriptor walking and layout parsing (`hid_parse.c`): collection-usage detection, report-ID detection, 12- and 16-bit mouse layouts, consumer array vs bitmap layouts, truncated descriptors, long items. |
 | `test_convert` | Report conversion (`hid_parse.c`): mouse normalisation and clamping, consumer usage-to-bitmap mapping, Pause/Break stripping, and NKRO bitmap-to-boot conversion (`hid_nkro_convert`). These are the Dec 2, 2026 audit fixes — the tests exist so a later edit cannot silently reintroduce them. |
+| `test_emu_mouse` | Emulator mouse-delta folding (`emu_mouse.c`, extracted from `emu_main.c` Dec 3, 2026): buttons take the newest state, deltas sum, repeated folding clamps at +/-127 instead of wrapping, wheel/pan fold independently, opposite directions cancel. |
+| `fuzz_driver` | Seeded random-input driver (not Unity — a standalone `main`): 50,000 fixed-seed iterations feeding random streams, checksum-repaired mutated frames, and random/mutated descriptors (including mutations of the real K70/trackball fixtures) into the frame parser and the HID parser/converters, checking no crash/hang plus round-trip exactness and converter invariants. Deterministic — seed `0x20261203`, runs in ~0.1 s. No libFuzzer on this VM, so plain gcc + ASan/UBSan catch the memory errors; rerun with a different `FUZZ_SEED` for a fresh input set. |
 
 ## Real-device fixtures
 
@@ -59,9 +61,11 @@ uses, and its real Pause report is a test.
 ## How it works
 
 The code under test lives in `firmware/host/main/hid_parse.{h,c}`,
-a dependency-free module extracted from `hid_devices.c`. The
-firmware's ESP-IDF build compiles the same file, so the tests run the
-exact code that ships — there is no test-only copy. `frame.h` is
+a dependency-free module extracted from `hid_devices.c`, and in
+`firmware/emu/main/emu_mouse.{h,c}`, the emulator's mouse-folding
+logic extracted from `emu_main.c` the same way (Dec 3, 2026). The
+firmware's ESP-IDF build compiles the same files, so the tests run
+the exact code that ships — there is no test-only copy. `frame.h` is
 header-only and included directly. (The two `frame.h` copies — host
 and emulator — must stay byte-identical; the parser tests use the
 host's copy.)
@@ -75,8 +79,9 @@ compiler and CMake.
 - USB enumeration and the TinyUSB / USB-host stacks (no emulator
   for them exists in this repo; TRMNL's `trmnl-sim` has no
   equivalent here).
-- The emulator's dirty-flag / retry send path (`emu_main.c`) and
-  its mouse-delta folding.
+- The emulator's dirty-flag / retry send path (`emu_main.c`) — the
+  mouse-delta folding it calls is covered (`test_emu_mouse`), but
+  the TinyUSB send/retry itself is not.
 - UART electrical behaviour, timing, and the Pause re-arm window
   in `switch.c` (500 ms).
 - The emulator's descriptor tables vs the `frame.h` consumer bit
