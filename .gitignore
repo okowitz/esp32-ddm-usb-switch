@@ -1,0 +1,4 @@
+# Build outputs (never pushed)
+tests/build/
+firmware/*/build/
+__pycache__/

@@ -195,6 +195,12 @@ Media keys (play/pause, volume, mute, track skip) are **not** part of the keyboa
 
 **Link integrity.** UART frames use a CRC-8 checksum (poly 0x07) and the parser rejects unknown frame types immediately, so a stray sync byte in noise can't stall the parser. The host also defers keyboard LED updates to a worker task (a synchronous USB control transfer must never stall the switch path), and closes each HID interface handle on disconnect so a replugged hub re-enumerates.
 
+### 5.4 Native unit tests (added Dec 3, 2026)
+
+The host's pure logic — UART frame protocol, descriptor parsing, report conversion — lives in `firmware/host/main/hid_parse.{h,c}`, a dependency-free module, and is tested on the development machine with Unity (`tests/`, CMake + `ctest`). Run: `cmake -S tests -B tests/build && cmake --build tests/build && ctest --test-dir tests/build`. CI runs the same commands on every push (`test` job in `.github/workflows/build.yml`). 44 tests across three suites (`test_frame`, `test_hid_parse`, `test_convert`).
+
+The tests already caught one real bug: report-ID detection checked for a Main item instead of a Global item, so it matched every Input item and would have stripped the first byte of every report. Still bench-only: USB enumeration, the TinyUSB send path, UART electrical behaviour, and the emulator's mouse-delta folding.
+
 ## 6. Bring-up order (don't debug everything at once)
 
 1. **Emulator alone:** flash one EMU board, plug it into a PC, confirm it shows up as a keyboard + mouse (Device Manager / `lsusb`). Send it a test report over UART from your PC and watch a keystroke land.
