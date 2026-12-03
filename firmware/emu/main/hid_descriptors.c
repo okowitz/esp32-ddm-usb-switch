@@ -105,11 +105,14 @@ const uint8_t hid_config_desc[] = {
     TUD_HID_DESCRIPTOR(ITF_KEYBOARD, 0,
                        HID_ITF_PROTOCOL_KEYBOARD,
                        sizeof(desc_hid_report_keyboard),
-                       EP_KEYBOARD_IN, 8, 10),
+                       EP_KEYBOARD_IN, 8, 1),
     TUD_HID_DESCRIPTOR(ITF_MOUSE, 0,
                        HID_ITF_PROTOCOL_NONE,
                        sizeof(desc_hid_report_mouse),
                        EP_MOUSE_IN, 5, 1),
+    /* Consumer stays at 10 ms: media keys have no latency need. The
+     * keyboard is 1 ms so a keypress reaches the PC in ~2 ms total,
+     * the same as a keyboard plugged in directly (Dec 3, 2026). */
     TUD_HID_DESCRIPTOR(ITF_CONSUMER, 0,
                        HID_ITF_PROTOCOL_NONE,
                        sizeof(desc_hid_report_consumer),
