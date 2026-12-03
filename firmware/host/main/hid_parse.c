@@ -21,6 +21,8 @@ void hid_layout_init(hid_layout_t *lay)
     for (int i = 0; i < 7; i++) {
         lay->cons_bit_off[i] = -1;
     }
+    lay->kbd_off = -1;
+    lay->kbd_mod_off = -1;
 }
 
 int hid_consumer_bit_index(uint16_t usage)
@@ -142,6 +144,24 @@ static void layout_assign_field(hid_layout_t *lay, uint16_t page,
             lay->cons_bit_off[idx] = (int16_t)off;
             lay->cons_bitmap = true;
         }
+    }
+    if (page == 0x07) { /* Keyboard/Keypad (Variable inputs only;
+                           array-form key reports never reach here) */
+        if (usage >= 0xE0 && usage <= 0xE7) { /* modifier bit */
+            if (lay->kbd_mod_off < 0) {
+                lay->kbd_mod_off = (int16_t)off;
+            }
+            return;
+        }
+        /* Any other keyboard usage in a Variable input is one bit of an
+         * NKRO key bitmap: bit index == usage, counting from the
+         * bitmap's first bit. */
+        if (lay->kbd_off < 0) {
+            lay->kbd_off = (int16_t)off;
+            lay->kbd_first_usage = (uint8_t)usage;
+        }
+        lay->kbd_bitmap = true;
+        lay->kbd_count++;
     }
 }
 
@@ -332,6 +352,47 @@ void hid_kbd_convert(const uint8_t *rep, size_t len, uint8_t fwd[8],
         if (fwd[i] == HID_KEY_PAUSE_BREAK) {
             *pause_pressed = true;
             fwd[i] = 0; /* strip Pause; 0 = empty slot */
+        }
+    }
+}
+
+void hid_nkro_convert(const uint8_t *rep, size_t len,
+                      const hid_layout_t *lay, uint8_t out[8],
+                      bool *pause_pressed)
+{
+    *pause_pressed = false;
+    if (!lay->kbd_bitmap || lay->kbd_off < 0) {
+        return;
+    }
+    memset(out, 0, 8);
+    if (lay->kbd_mod_off >= 0) {
+        out[0] = (uint8_t)hid_get_bits(rep, len,
+                                       (uint16_t)lay->kbd_mod_off, 8);
+    }
+    uint8_t n = 0;
+    bool rollover = false;
+    for (uint16_t i = 0; i < lay->kbd_count; i++) {
+        if (!hid_get_bits(rep, len, (uint16_t)(lay->kbd_off + i), 1)) {
+            continue;
+        }
+        uint16_t usage = (uint16_t)lay->kbd_first_usage + i;
+        if (usage == HID_KEY_PAUSE_BREAK) {
+            *pause_pressed = true; /* stripped, like hid_kbd_convert */
+            continue;
+        }
+        if (usage == 0) {
+            continue; /* NoEvent bit: nothing pressed */
+        }
+        if (rollover) {
+            continue;
+        }
+        if (n < 6) {
+            out[2 + n++] = (uint8_t)usage;
+        } else {
+            /* Seventh simultaneous key: standard ErrorRollOver — all
+             * six slots read 0x01 until keys are released. */
+            memset(&out[2], 0x01, 6);
+            rollover = true;
         }
     }
 }

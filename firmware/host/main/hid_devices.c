@@ -225,14 +225,21 @@ static dev_kind_t classify_interface(hid_host_device_handle_t handle,
     return DEV_NONE;
 }
 
-static void handle_keyboard(const uint8_t *rep, size_t len)
+static void handle_keyboard(const uint8_t *rep, size_t len,
+                            const hid_layout_t *lay)
 {
     if (len < 8) {
         return;
     }
     uint8_t fwd[8];
     bool pause_pressed = false;
-    hid_kbd_convert(rep, len, fwd, &pause_pressed);
+    if (lay->kbd_bitmap) {
+        /* NKRO bitmap interface (e.g. Corsair K70R): convert the key
+         * bitmap into the emulator's 8-byte boot-format report. */
+        hid_nkro_convert(rep, len, lay, fwd, &pause_pressed);
+    } else {
+        hid_kbd_convert(rep, len, fwd, &pause_pressed);
+    }
     if (switch_check_pause(pause_pressed)) {
         switch_side();
         return;
@@ -288,7 +295,7 @@ static void hid_host_interface_event_callback(
         }
         switch (dev.kind) {
         case DEV_KEYBOARD:
-            handle_keyboard(rep, rep_len);
+            handle_keyboard(rep, rep_len, &dev.layout);
             break;
         case DEV_MOUSE:
             handle_mouse(rep, rep_len, &dev.layout);
@@ -341,15 +348,17 @@ void hid_host_device_event(hid_host_device_handle_t hid_device_handle,
     dev_kind_t kind =
         classify_interface(hid_device_handle, &params, &has_rid, &layout);
 
-    if (kind == DEV_KEYBOARD && params.proto != HID_PROTOCOL_KEYBOARD) {
-        /*
-         * A keyboard's NKRO (report-protocol) interface. Ignore it: the
-         * boot-protocol interface is the one we use, and using both would
-         * report every key twice.
-         */
-        ESP_LOGI(TAG, "ignoring non-boot keyboard interface");
-        return;
-    }
+    /*
+     * A keyboard's NKRO (report-protocol) interface is claimed, not
+     * ignored: some keyboards (Corsair K70R, proven Dec 3, 2026) send
+     * normal keys ONLY on the NKRO interface while the boot interface
+     * stays silent. Its reports are converted to boot format in
+     * handle_keyboard. Claiming both interfaces of such a keyboard is
+     * safe: the boot one sends nothing for normal keys, and a Pause
+     * reported twice is swallowed by the 500 ms re-arm in
+     * switch_check_pause. On a plain keyboard both would report, but
+     * duplicate press/release reports are idempotent at the HID level.
+     */
     if (kind == DEV_NONE) {
         ESP_LOGI(TAG, "ignoring HID interface (proto %d, subclass %d)",
                  params.proto, params.sub_class);
@@ -362,8 +371,10 @@ void hid_host_device_event(hid_host_device_handle_t hid_device_handle,
     };
     ESP_ERROR_CHECK(hid_host_device_open(hid_device_handle, &dev_config));
 
-    if (kind == DEV_KEYBOARD) {
-        /* Boot protocol: fixed 8-byte reports, no report IDs. */
+    if (kind == DEV_KEYBOARD && !layout.kbd_bitmap) {
+        /* Boot protocol: fixed 8-byte reports, no report IDs. An NKRO
+         * interface stays on report protocol: a SET_PROTOCOL(BOOT)
+         * request there could change what it reports. */
         esp_err_t err = hid_class_request_set_protocol(
             hid_device_handle, HID_REPORT_PROTOCOL_BOOT);
         if (err != ESP_OK) {

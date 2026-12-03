@@ -21,7 +21,40 @@ CI runs the same three commands on every push (see
 | --- | --- |
 | `test_frame` | UART link protocol (`firmware/host/main/frame.h`, shared with the emulator): CRC-8, frame build, byte-at-a-time parsing — round-trips, bad checksums, garbage/resync, unknown types, oversize lengths, sync bytes inside payloads. |
 | `test_hid_parse` | Descriptor walking and layout parsing (`hid_parse.c`): collection-usage detection, report-ID detection, 12- and 16-bit mouse layouts, consumer array vs bitmap layouts, truncated descriptors, long items. |
-| `test_convert` | Report conversion (`hid_parse.c`): mouse normalisation and clamping, consumer usage-to-bitmap mapping, Pause/Break stripping. These are the Dec 2, 2026 audit fixes — the tests exist so a later edit cannot silently reintroduce them. |
+| `test_convert` | Report conversion (`hid_parse.c`): mouse normalisation and clamping, consumer usage-to-bitmap mapping, Pause/Break stripping, and NKRO bitmap-to-boot conversion (`hid_nkro_convert`). These are the Dec 2, 2026 audit fixes — the tests exist so a later edit cannot silently reintroduce them. |
+
+## Real-device fixtures
+
+`tests/test_descriptors.h` also carries the exact descriptors
+captured Dec 3, 2026 from Jason's own hardware with `usbhid-dump`
+(source capture: `~/workspace/user/files/hid-captures.txt`):
+
+- Corsair Vengeance K70R keyboard (`1b1c:1b09`) — three interfaces:
+  boot keyboard (8-byte reports), consumer/media keys (array form,
+  two 16-bit usages), and an NKRO bitmap keyboard (15-byte
+  reports). The HOST claims the NKRO interface and converts its
+  reports to boot format (`hid_nkro_convert`, added Dec 3, 2026):
+  the K70R sends normal keys and Pause only on NKRO, so the old
+  claim-boot-only design would have seen zero keystrokes.
+- CST Laser Trackball (`5332:1400`) — 5 buttons, 8-bit signed X/Y/
+  wheel, 4-byte reports.
+
+None of the four has a report ID. The tests prove the parser and
+converters against the hardware that will actually be on the bench,
+including the K70's media-key array form and the trackball's exact
+button/axis layout.
+
+Live reports captured the same day (`usbhid-dump -e stream`) are
+also pinned down as converter tests: the trackball's real button
+presses, ball rolls (X/Y -2) and wheel +1/-1; the K70's media keys
+(Stop/Next/Previous as single-usage reports, volume roller as rapid
+press/release pairs); the boot interface's repeated usage-0xCC
+reports, which pass through untouched; and the NKRO interface's real
+reports — typing (e/t/w, a/s/w) converted to boot format, and Pause
+(byte 10, bit 0) flagged and stripped. The old gap is closed: Pause
+was never captured on the boot interface, but it doesn't matter any
+more — the hotkey arrives on the NKRO interface the firmware now
+uses, and its real Pause report is a test.
 
 ## How it works
 
@@ -49,4 +82,7 @@ compiler and CMake.
 - The emulator's descriptor tables vs the `frame.h` consumer bit
   order — the comment in `hid_descriptors.c` is the check today;
   verify it by inspection when either side changes.
-- Anything involving a real keyboard, trackball, hub, or PC.
+- Anything involving a real hub or PC, or live USB enumeration.
+  (The real keyboard/trackball *descriptors* are covered — see
+  "Real-device fixtures" above — but no test can prove the host
+  stack enumerates them or a PC enumerates the emulator.)

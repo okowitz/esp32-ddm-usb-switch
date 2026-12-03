@@ -181,6 +181,111 @@ static void test_layout_init(void)
     for (int i = 0; i < 7; i++) {
         TEST_ASSERT_EQUAL_INT(-1, lay.cons_bit_off[i]);
     }
+    TEST_ASSERT_FALSE(lay.kbd_bitmap);
+    TEST_ASSERT_EQUAL_INT(-1, lay.kbd_off);
+    TEST_ASSERT_EQUAL_UINT16(0, lay.kbd_count);
+    TEST_ASSERT_EQUAL_INT(-1, lay.kbd_mod_off);
+}
+
+/*
+ * Real-device fixtures (captured Dec 3, 2026): Jason's Corsair K70R
+ * keyboard and CST Laser Trackball, byte-exact from usbhid-dump.
+ */
+static void test_k70_boot_is_keyboard_no_report_id(void)
+{
+    TEST_ASSERT_TRUE(hid_desc_has_usage(desc_k70_boot,
+                                        sizeof(desc_k70_boot), 0x01, 0x06));
+    TEST_ASSERT_FALSE(hid_desc_has_usage(desc_k70_boot,
+                                         sizeof(desc_k70_boot), 0x01, 0x02));
+    TEST_ASSERT_FALSE(hid_desc_has_usage(desc_k70_boot,
+                                         sizeof(desc_k70_boot), 0x0C, 0x01));
+    TEST_ASSERT_FALSE(hid_desc_has_report_id(desc_k70_boot,
+                                             sizeof(desc_k70_boot)));
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_boot, sizeof(desc_k70_boot), &lay);
+    TEST_ASSERT_EQUAL_INT(-1, lay.btn_off);
+    TEST_ASSERT_EQUAL_INT(-1, lay.x_off);
+    TEST_ASSERT_EQUAL_INT(-1, lay.y_off);
+    TEST_ASSERT_EQUAL_INT(-1, lay.w_off);
+    TEST_ASSERT_EQUAL_INT(-1, lay.pan_off);
+    /* Boot keyboard: modifiers recorded, but no NKRO bitmap — its keys
+     * arrive as an 8-byte array report. */
+    TEST_ASSERT_FALSE(lay.kbd_bitmap);
+    TEST_ASSERT_EQUAL_INT(-1, lay.kbd_off);
+    TEST_ASSERT_EQUAL_UINT16(0, lay.kbd_count);
+    TEST_ASSERT_EQUAL_INT(0, lay.kbd_mod_off);
+}
+
+static void test_k70_consumer_array_layout(void)
+{
+    TEST_ASSERT_TRUE(hid_desc_has_usage(desc_k70_consumer,
+                                        sizeof(desc_k70_consumer),
+                                        0x0C, 0x01));
+    TEST_ASSERT_FALSE(hid_desc_has_report_id(desc_k70_consumer,
+                                             sizeof(desc_k70_consumer)));
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_consumer, sizeof(desc_k70_consumer),
+                            &lay);
+    TEST_ASSERT_TRUE(lay.cons_array);
+    TEST_ASSERT_EQUAL_UINT8(16, lay.cons_array_size);
+    TEST_ASSERT_EQUAL_UINT8(2, lay.cons_array_count);
+    TEST_ASSERT_EQUAL_UINT16(0, lay.cons_array_off);
+    TEST_ASSERT_FALSE(lay.cons_bitmap);
+}
+
+static void test_k70_nkro_is_keyboard_no_report_id(void)
+{
+    /* The NKRO bitmap interface: recognised as a keyboard, no report
+     * ID. The HOST claims this interface (it is the only one that
+     * carries normal keys on the K70R) and converts its reports in
+     * hid_nkro_convert — see test_k70_nkro_bitmap_layout. */
+    TEST_ASSERT_TRUE(hid_desc_has_usage(desc_k70_nkro,
+                                        sizeof(desc_k70_nkro), 0x01, 0x06));
+    TEST_ASSERT_FALSE(hid_desc_has_report_id(desc_k70_nkro,
+                                             sizeof(desc_k70_nkro)));
+}
+
+static void test_k70_nkro_bitmap_layout(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    TEST_ASSERT_TRUE(lay.kbd_bitmap);
+    TEST_ASSERT_EQUAL_INT(8, lay.kbd_off); /* after the 8 modifier bits */
+    TEST_ASSERT_EQUAL_UINT16(112, lay.kbd_count);
+    TEST_ASSERT_EQUAL_UINT8(0x00, lay.kbd_first_usage);
+    TEST_ASSERT_EQUAL_INT(0, lay.kbd_mod_off);
+    /* No mouse or consumer fields on a keyboard interface. */
+    TEST_ASSERT_EQUAL_INT(-1, lay.btn_off);
+    TEST_ASSERT_EQUAL_INT(-1, lay.x_off);
+    TEST_ASSERT_FALSE(lay.cons_array);
+    TEST_ASSERT_FALSE(lay.cons_bitmap);
+}
+
+static void test_cst_trackball_layout(void)
+{
+    TEST_ASSERT_TRUE(hid_desc_has_usage(desc_cst_trackball,
+                                        sizeof(desc_cst_trackball),
+                                        0x01, 0x02));
+    TEST_ASSERT_FALSE(hid_desc_has_usage(desc_cst_trackball,
+                                         sizeof(desc_cst_trackball),
+                                         0x01, 0x06));
+    TEST_ASSERT_FALSE(hid_desc_has_report_id(desc_cst_trackball,
+                                             sizeof(desc_cst_trackball)));
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_cst_trackball,
+                            sizeof(desc_cst_trackball), &lay);
+    TEST_ASSERT_EQUAL_INT(0, lay.btn_off);
+    TEST_ASSERT_EQUAL_UINT8(5, lay.btn_count);
+    TEST_ASSERT_EQUAL_INT(8, lay.x_off);
+    TEST_ASSERT_EQUAL_UINT8(8, lay.x_size);
+    TEST_ASSERT_TRUE(lay.x_signed);
+    TEST_ASSERT_EQUAL_INT(16, lay.y_off);
+    TEST_ASSERT_EQUAL_UINT8(8, lay.y_size);
+    TEST_ASSERT_TRUE(lay.y_signed);
+    TEST_ASSERT_EQUAL_INT(24, lay.w_off);
+    TEST_ASSERT_EQUAL_UINT8(8, lay.w_size);
+    TEST_ASSERT_TRUE(lay.w_signed);
+    TEST_ASSERT_EQUAL_INT(-1, lay.pan_off);
 }
 
 int main(void)
@@ -198,5 +303,10 @@ int main(void)
     RUN_TEST(test_long_item_is_skipped);
     RUN_TEST(test_consumer_bit_index_table);
     RUN_TEST(test_layout_init);
+    RUN_TEST(test_k70_boot_is_keyboard_no_report_id);
+    RUN_TEST(test_k70_consumer_array_layout);
+    RUN_TEST(test_k70_nkro_is_keyboard_no_report_id);
+    RUN_TEST(test_k70_nkro_bitmap_layout);
+    RUN_TEST(test_cst_trackball_layout);
     return UNITY_END();
 }

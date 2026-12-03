@@ -44,6 +44,19 @@ typedef struct {
     uint16_t cons_array_off; /* bit offset of the first usage value */
     bool cons_bitmap; /* positional bitmap form present */
     int16_t cons_bit_off[7]; /* bitmap bit offset per known usage */
+    /*
+     * Keyboard key field (page 0x07, Variable inputs only). A boot
+     * keyboard has no key bitmap — its keys arrive as an 8-byte array
+     * report, and only the modifiers are recorded here. An NKRO
+     * keyboard reports its keys as a bitmap: kbd_bitmap is true and
+     * the bits run from kbd_off, one bit per usage starting at
+     * kbd_first_usage (0x00 on the K70R: 112 bits, usages 0x00-0x6F).
+     */
+    bool kbd_bitmap;
+    int16_t kbd_off; /* bit offset of the first key bit, -1 if none */
+    uint16_t kbd_count; /* number of key bits in the bitmap */
+    uint8_t kbd_first_usage; /* usage value of the first key bit */
+    int16_t kbd_mod_off; /* bit offset of the 8 modifier bits */
 } hid_layout_t;
 
 /* Set a layout to "nothing parsed" (-1 offsets, zero counts). */
@@ -93,6 +106,21 @@ int8_t hid_clamp127(int32_t v);
  */
 void hid_kbd_convert(const uint8_t *rep, size_t len, uint8_t fwd[8],
                      bool *pause_pressed);
+
+/*
+ * Convert an NKRO bitmap keyboard report into the emulator's 8-byte
+ * boot-format report: modifiers copied, pressed usages collected in
+ * ascending usage order into the six key slots. Pause/Break sets
+ * *pause_pressed and is stripped, exactly as in hid_kbd_convert. More
+ * than six simultaneous keys yields ErrorRollOver (0x01 in all six
+ * slots), the standard HID behaviour; usage 0x00 (NoEvent) is skipped.
+ * Requires a layout with kbd_bitmap set (see hid_parse_report_layout);
+ * with any other layout `out` is left untouched. The layout's
+ * kbd_first_usage is the usage value of the bitmap's first bit.
+ */
+void hid_nkro_convert(const uint8_t *rep, size_t len,
+                      const hid_layout_t *lay, uint8_t out[8],
+                      bool *pause_pressed);
 
 /*
  * Normalise a mouse report to the emulator's fixed 5-byte report:

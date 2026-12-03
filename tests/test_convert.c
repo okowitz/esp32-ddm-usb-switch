@@ -227,6 +227,269 @@ static void test_keyboard_short_report_untouched(void)
     }
 }
 
+/*
+ * Real-device fixtures (captured Dec 3, 2026): reports in the exact
+ * shapes Jason's K70R and CST trackball send.
+ */
+static void test_k70_consumer_report(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_consumer, sizeof(desc_k70_consumer),
+                            &lay);
+    /* Vol Up (0xE9) in the first slot -> bitmap bit 1. */
+    uint8_t vol_up[] = {0xE9, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT16(
+        0x0002, hid_consumer_convert(vol_up, sizeof(vol_up), &lay));
+    /* Mute (0xE2) + Play/Pause (0xCD) together -> bits 0 and 3. */
+    uint8_t two[] = {0xE2, 0x00, 0xCD, 0x00};
+    TEST_ASSERT_EQUAL_UINT16(0x0009,
+                             hid_consumer_convert(two, sizeof(two), &lay));
+    /* All-zero report = release. */
+    uint8_t zero[] = {0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT16(0x0000,
+                             hid_consumer_convert(zero, sizeof(zero), &lay));
+}
+
+static void test_cst_trackball_report(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_cst_trackball,
+                            sizeof(desc_cst_trackball), &lay);
+    /* Button 1 pressed, X -1, Y +5, wheel +1. */
+    uint8_t rep[] = {0x01, 0xFF, 0x05, 0x01};
+    uint8_t out[5] = {0};
+    hid_mouse_convert(rep, sizeof(rep), &lay, out);
+    uint8_t expect[] = {0x01, 0xFF, 0x05, 0x01, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 5);
+    /* All five buttons at once. */
+    uint8_t all_btn[] = {0x1F, 0x00, 0x00, 0x00};
+    memset(out, 0, sizeof(out));
+    hid_mouse_convert(all_btn, sizeof(all_btn), &lay, out);
+    uint8_t expect_btn[] = {0x1F, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_btn, out, 5);
+    /* X/Y/wheel at -128 clamp to -127 (0x81). */
+    uint8_t min[] = {0x00, 0x80, 0x80, 0x80};
+    memset(out, 0, sizeof(out));
+    hid_mouse_convert(min, sizeof(min), &lay, out);
+    uint8_t expect_min[] = {0x00, 0x81, 0x81, 0x81, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_min, out, 5);
+}
+
+/*
+ * Real captured reports (Dec 3, 2026, usbhid-dump -e stream):
+ * the exact bytes Jason's hardware sent while he used it.
+ * Source captures: ~/workspace/user/files/keyboard-stream.txt and
+ * trackball-stream.txt.
+ */
+static void test_k70_boot_unknown_usage_passthrough(void)
+{
+    /* The boot interface sent usage 0xCC four times (key unknown —
+     * likely a Corsair-proprietary key). The converter passes boot
+     * reports through verbatim except for Pause: 0xCC must arrive
+     * at the PC exactly as the keyboard sent it. */
+    uint8_t rep[] = {0x00, 0x00, 0xCC, 0x00, 0x00, 0x00, 0x00, 0x00};
+    uint8_t fwd[8] = {0};
+    bool pause = true; /* sentinel: must be cleared */
+    hid_kbd_convert(rep, sizeof(rep), fwd, &pause);
+    TEST_ASSERT_FALSE(pause);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(rep, fwd, 8);
+    uint8_t rel[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    memset(fwd, 0xAA, sizeof(fwd));
+    hid_kbd_convert(rel, sizeof(rel), fwd, &pause);
+    TEST_ASSERT_FALSE(pause);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(rel, fwd, 8);
+}
+
+static void test_k70_consumer_real_stream_usages(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_consumer, sizeof(desc_k70_consumer),
+                            &lay);
+    /* Stop (0xB7) -> bitmap bit 4; Next (0xB5) -> bit 5;
+     * Previous (0xB6) -> bit 6. Each as captured: one usage value
+     * in the first slot, second slot zero. */
+    uint8_t stop[] = {0xB7, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT16(
+        0x0010, hid_consumer_convert(stop, sizeof(stop), &lay));
+    uint8_t next[] = {0xB5, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT16(
+        0x0020, hid_consumer_convert(next, sizeof(next), &lay));
+    uint8_t prev[] = {0xB6, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT16(
+        0x0040, hid_consumer_convert(prev, sizeof(prev), &lay));
+}
+
+static void test_cst_trackball_real_stream(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_cst_trackball,
+                            sizeof(desc_cst_trackball), &lay);
+    uint8_t out[5] = {0};
+    /* Button 1 press, as captured. */
+    uint8_t btn1[] = {0x01, 0x00, 0x00, 0x00};
+    hid_mouse_convert(btn1, sizeof(btn1), &lay, out);
+    uint8_t expect_btn1[] = {0x01, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_btn1, out, 5);
+    /* Rolling the ball: X -2, Y -2, as captured. */
+    uint8_t roll[] = {0x00, 0xFE, 0xFE, 0x00};
+    memset(out, 0, sizeof(out));
+    hid_mouse_convert(roll, sizeof(roll), &lay, out);
+    uint8_t expect_roll[] = {0x00, 0xFE, 0xFE, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_roll, out, 5);
+    /* Scroll wheel +1 then -1, as captured. */
+    uint8_t wheel_up[] = {0x00, 0x00, 0x00, 0x01};
+    memset(out, 0, sizeof(out));
+    hid_mouse_convert(wheel_up, sizeof(wheel_up), &lay, out);
+    uint8_t expect_up[] = {0x00, 0x00, 0x00, 0x01, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_up, out, 5);
+    uint8_t wheel_down[] = {0x00, 0x00, 0x00, 0xFF};
+    memset(out, 0, sizeof(out));
+    hid_mouse_convert(wheel_down, sizeof(wheel_down), &lay, out);
+    uint8_t expect_down[] = {0x00, 0x00, 0x00, 0xFF, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_down, out, 5);
+    /* Button 3 press, as captured. */
+    uint8_t btn3[] = {0x04, 0x00, 0x00, 0x00};
+    memset(out, 0, sizeof(out));
+    hid_mouse_convert(btn3, sizeof(btn3), &lay, out);
+    uint8_t expect_btn3[] = {0x04, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect_btn3, out, 5);
+}
+
+/*
+ * NKRO bitmap conversion (hid_nkro_convert): the K70R's normal keys
+ * arrive only on the NKRO interface as 15-byte bitmap reports; the
+ * converter turns them into the emulator's 8-byte boot-format report.
+ * Layout is parsed from the real K70R NKRO descriptor.
+ */
+static void test_nkro_single_key(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* 'a' = usage 0x04 = byte 1 bit 4. */
+    uint8_t rep[15] = {0};
+    rep[1] = 0x10;
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_FALSE(pause);
+}
+
+static void test_nkro_modifiers(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* Left Ctrl (byte 0 bit 0) + 'c' (usage 0x06 = byte 1 bit 6). */
+    uint8_t rep[15] = {0};
+    rep[0] = 0x01;
+    rep[1] = 0x40;
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x01, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_FALSE(pause);
+}
+
+static void test_nkro_pause_stripped(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* Pause = usage 0x48 = byte 10 bit 0, as captured on the NKRO
+     * interface. */
+    uint8_t rep[15] = {0};
+    rep[10] = 0x01;
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_TRUE(pause);
+}
+
+static void test_nkro_pause_plus_keys(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* Pause held with 'a': Pause is flagged and stripped, 'a' still
+     * forwards. */
+    uint8_t rep[15] = {0};
+    rep[1] = 0x10;
+    rep[10] = 0x01;
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_TRUE(pause);
+}
+
+static void test_nkro_six_keys(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* a, s, d, f, g, h: usages 0x04, 0x16, 0x07, 0x09, 0x0A, 0x0B —
+     * collected in ascending usage order, not press order. */
+    uint8_t rep[15] = {0};
+    rep[1] = 0x90; /* a (bit 4) + d (bit 7) */
+    rep[2] = 0x0E; /* f, g, h (bits 1, 2, 3) */
+    rep[3] = 0x40; /* s (bit 6) */
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x00, 0x00, 0x04, 0x07, 0x09, 0x0A, 0x0B, 0x16};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_FALSE(pause);
+}
+
+static void test_nkro_rollover(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* Seven keys at once (a, s, d, f, g, h, j): ErrorRollOver. */
+    uint8_t rep[15] = {0};
+    rep[1] = 0x90;
+    rep[2] = 0x2E; /* f, g, h, j (bits 1, 2, 3, 5) */
+    rep[3] = 0x40;
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_FALSE(pause);
+}
+
+static void test_nkro_real_stream_reports(void)
+{
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    /* Real reports from Jason's hidraw3 capture, Dec 3, 2026:
+     * report 9 (e, t, w), report 21 (a, s, w), report 2 (Pause). */
+    uint8_t rep9[] = {0x00, 0x00, 0x01, 0x10, 0x04, 0x00, 0x00, 0x00,
+                      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    hid_nkro_convert(rep9, sizeof(rep9), &lay, out, &pause);
+    uint8_t expect9[] = {0x00, 0x00, 0x08, 0x14, 0x1A, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect9, out, 8);
+    TEST_ASSERT_FALSE(pause);
+    uint8_t rep21[] = {0x00, 0x10, 0x00, 0x40, 0x04, 0x00, 0x00, 0x00,
+                       0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    memset(out, 0, sizeof(out));
+    hid_nkro_convert(rep21, sizeof(rep21), &lay, out, &pause);
+    uint8_t expect21[] = {0x00, 0x00, 0x04, 0x16, 0x1A, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect21, out, 8);
+    TEST_ASSERT_FALSE(pause);
+    uint8_t rep2[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                      0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00};
+    memset(out, 0, sizeof(out));
+    hid_nkro_convert(rep2, sizeof(rep2), &lay, out, &pause);
+    uint8_t expect2[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect2, out, 8);
+    TEST_ASSERT_TRUE(pause);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -246,5 +509,17 @@ int main(void)
     RUN_TEST(test_keyboard_passthrough);
     RUN_TEST(test_keyboard_pause_stripped);
     RUN_TEST(test_keyboard_short_report_untouched);
+    RUN_TEST(test_k70_consumer_report);
+    RUN_TEST(test_cst_trackball_report);
+    RUN_TEST(test_k70_boot_unknown_usage_passthrough);
+    RUN_TEST(test_k70_consumer_real_stream_usages);
+    RUN_TEST(test_cst_trackball_real_stream);
+    RUN_TEST(test_nkro_single_key);
+    RUN_TEST(test_nkro_modifiers);
+    RUN_TEST(test_nkro_pause_stripped);
+    RUN_TEST(test_nkro_pause_plus_keys);
+    RUN_TEST(test_nkro_six_keys);
+    RUN_TEST(test_nkro_rollover);
+    RUN_TEST(test_nkro_real_stream_reports);
     return UNITY_END();
 }
