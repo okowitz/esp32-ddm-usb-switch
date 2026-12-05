@@ -8,3 +8,7 @@ CONFIG_ESP_CONSOLE_UART=y
 
 # USB host library
 CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=256
+
+# Hub support: the keyboard + trackball both hang off a powered hub, so
+# the host must enumerate devices behind a hub. Off by default in ESP-IDF.
+CONFIG_USB_HOST_HUBS_SUPPORTED=y

@@ -21,6 +21,11 @@
 /* HID Keyboard usage for Pause/Break (the hotkey), 0x48. */
 #define HID_KEY_PAUSE_BREAK 0x48
 
+/* HID Keyboard usages for the lock keys (page 0x07). */
+#define HID_KEY_CAPS_LOCK 0x39
+#define HID_KEY_NUM_LOCK 0x53
+#define HID_KEY_SCROLL_LOCK 0x47
+
 /*
  * Parsed input-report layout of one HID interface. Bit offsets are
  * relative to the report payload (after any report-ID byte is stripped).
@@ -106,6 +111,15 @@ int8_t hid_clamp127(int32_t v);
  */
 void hid_kbd_convert(const uint8_t *rep, size_t len, uint8_t fwd[8],
                      bool *pause_pressed);
+
+/*
+ * True when an 8-byte boot-format keyboard report has a lock key
+ * (Caps Lock, Num Lock or Scroll Lock) in one of its six key slots
+ * (bytes 2-7). The HOST uses this to mirror lock-key reports to both
+ * emulators, so both PCs keep the same lock state. Runs on the
+ * converted report, after Pause has been stripped.
+ */
+bool hid_report_has_lock_key(const uint8_t rep[8]);
 
 /*
  * Convert an NKRO bitmap keyboard report into the emulator's 8-byte

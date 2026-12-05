@@ -356,6 +356,17 @@ void hid_kbd_convert(const uint8_t *rep, size_t len, uint8_t fwd[8],
     }
 }
 
+bool hid_report_has_lock_key(const uint8_t rep[8])
+{
+    for (int i = 2; i < 8; i++) {
+        if (rep[i] == HID_KEY_CAPS_LOCK || rep[i] == HID_KEY_NUM_LOCK ||
+            rep[i] == HID_KEY_SCROLL_LOCK) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void hid_nkro_convert(const uint8_t *rep, size_t len,
                       const hid_layout_t *lay, uint8_t out[8],
                       bool *pause_pressed)

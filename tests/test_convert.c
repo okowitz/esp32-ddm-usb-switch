@@ -490,6 +490,79 @@ static void test_nkro_real_stream_reports(void)
     TEST_ASSERT_TRUE(pause);
 }
 
+static void test_lock_key_caps_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0x39, 0, 0, 0, 0, 0};
+    TEST_ASSERT_TRUE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_num_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0x53, 0, 0, 0, 0, 0};
+    TEST_ASSERT_TRUE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_scroll_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0x47, 0, 0, 0, 0, 0};
+    TEST_ASSERT_TRUE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_last_slot_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0, 0, 0, 0, 0, 0x39};
+    TEST_ASSERT_TRUE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_with_other_keys_detected(void)
+{
+    /* Caps held with 'a': still a lock report, still mirrored. */
+    uint8_t rep[8] = {0, 0, 0x39, 0x04, 0, 0, 0, 0};
+    TEST_ASSERT_TRUE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_plain_keys_not_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0x04, 0x05, 0, 0, 0, 0};
+    TEST_ASSERT_FALSE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_empty_report_not_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    TEST_ASSERT_FALSE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_modifiers_only_not_detected(void)
+{
+    uint8_t rep[8] = {0x02, 0, 0, 0, 0, 0, 0, 0};
+    TEST_ASSERT_FALSE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_rollover_not_detected(void)
+{
+    uint8_t rep[8] = {0, 0, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
+    TEST_ASSERT_FALSE(hid_report_has_lock_key(rep));
+}
+
+static void test_lock_key_nkro_caps_detected(void)
+{
+    /* Caps Lock on the K70 NKRO interface converts to a boot report
+     * with 0x39 in a key slot, so the mirror check sees it too.
+     * Caps = usage 0x39 = bitmap bit 65 = byte 8 bit 1. */
+    hid_layout_t lay;
+    hid_parse_report_layout(desc_k70_nkro, sizeof(desc_k70_nkro), &lay);
+    uint8_t out[8];
+    bool pause = false;
+    uint8_t rep[15] = {0};
+    rep[8] = 0x02;
+    hid_nkro_convert(rep, sizeof(rep), &lay, out, &pause);
+    uint8_t expect[] = {0x00, 0x00, 0x39, 0x00, 0x00, 0x00, 0x00, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, out, 8);
+    TEST_ASSERT_FALSE(pause);
+    TEST_ASSERT_TRUE(hid_report_has_lock_key(out));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -521,5 +594,15 @@ int main(void)
     RUN_TEST(test_nkro_six_keys);
     RUN_TEST(test_nkro_rollover);
     RUN_TEST(test_nkro_real_stream_reports);
+    RUN_TEST(test_lock_key_caps_detected);
+    RUN_TEST(test_lock_key_num_detected);
+    RUN_TEST(test_lock_key_scroll_detected);
+    RUN_TEST(test_lock_key_last_slot_detected);
+    RUN_TEST(test_lock_key_with_other_keys_detected);
+    RUN_TEST(test_lock_key_plain_keys_not_detected);
+    RUN_TEST(test_lock_key_empty_report_not_detected);
+    RUN_TEST(test_lock_key_modifiers_only_not_detected);
+    RUN_TEST(test_lock_key_rollover_not_detected);
+    RUN_TEST(test_lock_key_nkro_caps_detected);
     return UNITY_END();
 }

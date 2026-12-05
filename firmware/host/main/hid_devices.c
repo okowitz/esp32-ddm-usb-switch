@@ -245,6 +245,19 @@ static void handle_keyboard(const uint8_t *rep, size_t len,
         return;
     }
     tx_enqueue(switch_get_active(), FRAME_KBD, fwd, 8);
+    if (hid_report_has_lock_key(fwd)) {
+        /*
+         * Lock keys are toggles with per-PC state: mirror the report
+         * to the other side too, so both PCs toggle once each and
+         * their Caps/Num/Scroll states stay in sync. Written
+         * immediately under the TX mutex, not enqueued: the TX task
+         * drops queued frames for the inactive side, so a mirrored
+         * frame would never arrive if it went through the queue.
+         */
+        tx_lock();
+        tx_write_locked(switch_get_active() ^ 1, FRAME_KBD, fwd, 8);
+        tx_unlock();
+    }
 }
 
 static void handle_mouse(const uint8_t *rep, size_t len,
@@ -310,6 +323,16 @@ static void hid_host_interface_event_callback(
     }
     case HID_HOST_INTERFACE_EVENT_DISCONNECTED:
         table_remove(hid_device_handle);
+        /*
+         * Release everything the device may have had pressed on the
+         * active side: without this, unplugging the keyboard while a
+         * key is held (or the hub glitching) leaves the key stuck down
+         * on the PC — the emulator never gets a key-up. Enqueued, not
+         * written under the TX mutex: the input callbacks enqueue from
+         * this same task, so this is the same context, and the release
+         * lands after any frames already queued for the device.
+         */
+        tx_enqueue(switch_get_active(), FRAME_RELEASE, NULL, 0);
         /*
          * Close the interface handle too: without this the driver leaks
          * it and the device will not re-enumerate if the hub is
